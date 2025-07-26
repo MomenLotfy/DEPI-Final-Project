@@ -1,1 +1,6 @@
 DEPI-Final-Project/
+
+# secrets and generated files
+k8s/helm/ArgoCD/argo-pass.txt
+mykey.pem
+inventory.ini
