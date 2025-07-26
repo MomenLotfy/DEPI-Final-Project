@@ -13,15 +13,11 @@ output "instance_public_dns" {
   description = "The public DNS of the bastion host"
 }
 
-# Create the inventory file in the main directory
-resource "null_resource" "generate_inventory" {
-  provisioner "local-exec" {
-    command = <<EOF
-      echo "[app_servers]" > /home/sharara/learn/project/agent/workspace/project/inventory.ini
-      echo "ec2-instance ansible_host=${aws_instance.ubuntu-instance.public_ip} ansible_user=ubuntu ansible_ssh_private_key_file=/home/sharara/learn/project/agent/workspace/project/mykey.pem ansible_ssh_common_args='-o StrictHostKeyChecking=no'" >> /home/sharara/learn/project/agent/workspace/project/inventory.ini
-EOF
-  }
+# Ansible inventory in the project root
+resource "local_file" "inventory" {
+  filename = "${path.module}/../inventory.ini"
+  content  = <<-EOT
+    [app_servers]
+    ec2-instance ansible_host=${aws_instance.ubuntu-instance.public_ip} ansible_user=ubuntu ansible_ssh_private_key_file=${abspath("${path.module}/../mykey.pem")} ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+  EOT
 }
-
-
-

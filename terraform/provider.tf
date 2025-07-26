@@ -1,5 +1,11 @@
 terraform {
   required_providers {
+    local = {
+      source = "hashicorp/local"
+    }
+    tls = {
+      source = "hashicorp/tls"
+    }
     aws = {
       source  = "hashicorp/aws"
       version = "~> 5.69.0"
@@ -9,5 +15,5 @@ terraform {
 }
 
 provider "aws" {
-  region  = "us-east-1"
+  region = "us-east-1"
 }
