@@ -24,3 +24,8 @@ variable "ami" {
   description = "AMI ID for the bastion host"
   type        = string
 }
+
+variable "allowed_ssh_cidr" {
+  description = "CIDR allowed to SSH into the instance, e.g. 203.0.113.10/32"
+  type        = string
+}
