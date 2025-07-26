@@ -10,27 +10,13 @@ resource "aws_instance" "ubuntu-instance" {
 
   # Add shell script to install Docker and Git
   user_data = <<-EOF
-                    #!/bin/bash
-                    sudo apt-get update
-                    sudo apt-get install -y apt-transport-https ca-certificates curl software-properties-common
-                    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-                    sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-                    sudo apt-get update
-                    sudo apt-get install -y docker-ce
-
-                    # Install Git 
-                    sudo apt-get install -y git
-
-                    sudo systemctl start docker
-                    sudo systemctl enable docker
-                    sudo groupadd docker
-                    sudo usermod -aG docker $USER && newgrp docker
-                    sudo chmod 666 /var/run/docker.sock
-                    
-                    # Install Docker compose
-                    sudo apt-get install -y docker-compose
-
-                  EOF
+    #!/bin/bash
+    set -euo pipefail
+    apt-get update
+    apt-get install -y docker.io docker-compose git
+    systemctl enable --now docker
+    usermod -aG docker ubuntu
+  EOF
 
   tags = {
     Name        = "To-Do-App-Server"
