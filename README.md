@@ -77,3 +77,7 @@ The Jenkinsfile is located at the root of the project:
 - Docker for containerization
 - Terraform and Ansible installed locally
 - Kubernetes cluster (can be managed locally with minikube or on a cloud provider)
+
+## Credits
+
+DEPI graduation project. This repository is based on a copy of the repository of my teammate [sharara99](https://github.com/sharara99), with further changes by Momen Lotfy. Application code: https://github.com/sharara99/To-Do-List
