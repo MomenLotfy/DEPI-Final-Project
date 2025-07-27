@@ -7,7 +7,7 @@ variable "Environment" {
 variable "Owner" {
   description = "The owner of the resources"
   type        = string
-  default     = "Mahmoud Sharara"
+  default     = "Momen Lotfy"
 }
 
 variable "vpc_cidr" {
