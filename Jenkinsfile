@@ -1,11 +1,19 @@
 pipeline {
     agent { label 'worker' }
 
+    parameters {
+        string(name: 'ALLOWED_SSH_CIDR', defaultValue: '', description: 'Jenkins worker public IP, e.g. 203.0.113.10/32')
+    }
+
+    environment {
+        TF_VAR_allowed_ssh_cidr = "${params.ALLOWED_SSH_CIDR}"
+    }
+
     stages {
         stage('Setup') {
             steps {
                 script {
-                    git branch: 'main', credentialsId: 'Github', url: 'https://github.com/sharara99/DEPI-Final-Project.git'
+                    checkout scm
                 }
             }
         }
@@ -15,16 +23,9 @@ pipeline {
                 script {
                     sh '''
                         cd terraform
-                        terraform init
-                        terraform plan -out=tfplan
-
-                        # Check if there are changes to be applied
-                        if terraform show -json tfplan | jq .resource_changes | grep -q '"change"'; then
-                            echo "Changes detected, applying infrastructure changes..."
-                            terraform apply -auto-approve tfplan
-                        else
-                            echo "No changes to infrastructure, skipping apply."
-                        fi
+                        terraform init -input=false
+                        terraform plan -input=false -out=tfplan
+                        terraform apply -input=false tfplan
                     '''
                 }
             }
@@ -35,7 +36,7 @@ pipeline {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'DockerHub', passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME')]) {
                         sh '''
-                            docker login -u ${DOCKER_USERNAME} -p ${DOCKER_PASSWORD}
+                            echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
                             ansible-playbook -i inventory.ini ansible-playbook.yml -e build_number=${BUILD_NUMBER}
                         '''
                     }
