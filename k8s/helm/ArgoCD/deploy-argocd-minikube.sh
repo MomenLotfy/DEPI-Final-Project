@@ -1,27 +1,19 @@
-#/bin/bash
+#!/bin/bash
+# Install Argo CD on Minikube and expose its UI
+set -euo pipefail
 
-#Create Namespace
-echo "--------------------Create Argocd Namespace--------------------"
-kubectl create ns argocd || true
+# Create the namespace only if it does not exist
+kubectl create ns argocd --dry-run=client -o yaml | kubectl apply -f -
 
-#Deploy Argocd
-echo "--------------------Deploy Argocd--------------------"
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+# Server-side apply avoids the annotation size limit on large CRDs
+kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
-#Sleep 1 miniute
-echo "--------------------Waiting 1m for the pods to start--------------------"
-sleep 1m
+# Wait for the server instead of sleeping a fixed time
+kubectl wait --for=condition=Available deployment/argocd-server -n argocd --timeout=300s
 
-#Change to Nodeport
-echo "--------------------Change Argocd Service to NodePort--------------------"
+# Expose the UI through a NodePort
 kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "NodePort"}}'
-
-#ArgoCD URL
-echo "--------------------ArgoCD URL--------------------"
 minikube service -n argocd argocd-server --url
 
-#ArgoCD Pass
-echo "--------------------ArgoCD UI Password--------------------"
-echo "Username: admin"
-kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d > argo-pass.txt
-cat argo-pass.txt
+# Do not print the admin password into CI logs
+echo "Get the password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d"
