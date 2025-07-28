@@ -1,87 +1,84 @@
 pipeline {
     agent { label 'worker' }
 
-    parameters {
-        string(name: 'ALLOWED_SSH_CIDR', defaultValue: '', description: 'Jenkins worker public IP, e.g. 203.0.113.10/32')
-    }
-
-    environment {
-        TF_VAR_allowed_ssh_cidr = "${params.ALLOWED_SSH_CIDR}"
+    options {
+        // Prevent concurrent validation runs from competing for workspace resources.
+        disableConcurrentBuilds()
     }
 
     stages {
-        stage('Setup') {
+        stage('Checkout') {
             steps {
-                script {
-                    checkout scm
-                }
+                checkout scm
             }
         }
 
-        stage('Build Infrastructure') {
+        stage('Terraform Validation') {
             steps {
-                script {
-                    sh '''
-                        cd terraform
-                        terraform init -input=false
-                        terraform plan -input=false -out=tfplan
-                        terraform apply -input=false tfplan
-                    '''
-                }
+                sh '''#!/bin/bash
+                    set -euo pipefail
+
+                    cd terraform
+
+                    # Initialize providers without configuring or accessing a remote backend.
+                    terraform init -backend=false -input=false -lockfile=readonly
+
+                    # Validate configuration syntax and provider schemas only.
+                    terraform validate
+                '''
             }
         }
 
-        stage('Build and Push Docker Image') {
+        stage('Helm Validation') {
             steps {
-                script {
-                    withCredentials([usernamePassword(credentialsId: 'DockerHub', passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME')]) {
-                        sh '''
-                            echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-                            ansible-playbook -i inventory.ini ansible-playbook.yml -e build_number=${BUILD_NUMBER}
-                        '''
-                    }
-                }
+                sh '''#!/bin/bash
+                    set -euo pipefail
+
+                    # Lint the chart and render manifests without deploying them.
+                    helm lint k8s/helm/app
+
+                    helm template to-do-app k8s/helm/app \
+                        --set ingress.enabled=true \
+                        --set image.tag=ci-validation \
+                        > /tmp/to-do-app-rendered.yaml
+
+                    test -s /tmp/to-do-app-rendered.yaml
+                '''
             }
         }
 
-        stage('Deploy ArgoCD with Helm') {
+        stage('Ansible Syntax Validation') {
             steps {
-                script {
-                    echo "Deploying ArgoCD using Helm..."
-                    sh '''
-                        ls -la
-                        if [ -d "k8s/helm/ArgoCD" ]; then
-                            cd k8s/helm/ArgoCD
-                            ./deploy-argocd-minikube.sh
-                        else
-                            echo "Directory k8s/helm/ArgoCD does not exist!"
-                            exit 1
-                        fi
-                    '''
-                }
-            }
-        }
+                sh '''#!/bin/bash
+                    set -euo pipefail
 
-        stage('Create ArgoCD Application') {
-            steps {
-                script {
-                    echo "Creating ArgoCD Application..."
-                    sh '''
-                        # Apply the ArgoCD application configuration
-                        cd k8s/helm/ArgoCD
-                        kubectl apply -f argocd-app.yaml
-                    '''
-                }
+                    # Use a temporary local inventory; no EC2 inventory or SSH connection is needed.
+                    printf '[app_servers]\\nlocalhost ansible_connection=local\\n' \
+                        > /tmp/ansible-ci-inventory.ini
+
+                    ansible-playbook \
+                        --syntax-check \
+                        -i /tmp/ansible-ci-inventory.ini \
+                        -e build_number=ci-validation \
+                        ansible-playbook.yml
+
+                    rm -f /tmp/ansible-ci-inventory.ini
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'All configuration validation stages passed. No infrastructure or deployment was executed.'
         }
+
         failure {
-            echo 'Pipeline failed. Please check the logs for errors.'
+            echo 'Validation failed. Review the stage logs; no deployment was attempted.'
+        }
+
+        always {
+            echo 'CI validation pipeline finished.'
         }
     }
 }
