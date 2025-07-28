@@ -32,7 +32,7 @@ securityContext: {}
 # Service configuration for to-do-app
 service:
   type: NodePort  # Changed to NodePort for accessibility
-  port: 3000  # The port for the service
+  port: 80  # nginx listens on port 80
 
 # Ingress configuration (if needed, enable this section)
 ingress:

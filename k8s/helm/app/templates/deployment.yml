@@ -17,4 +17,6 @@ spec:
       - name: {{ .Release.Name }}-container
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"  # Ensure this is correct
         ports:
-          - containerPort: {{ .Values.service.port }}  # Ensure this is correct
+          # Named port referenced by the probes
+          - name: http
+            containerPort: {{ .Values.service.port }}  # Ensure this is correct
