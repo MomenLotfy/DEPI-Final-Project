@@ -1,5 +1,6 @@
 # Number of replicas for your to-do-app
-replicaCount: 4
+# Two replicas are enough for Minikube
+replicaCount: 2
 
 # Container image details for the to-do-app
 image:
@@ -47,13 +48,14 @@ ingress:
   tls: []
 
 # Resource requests and limits for to-do-app (adjust as needed)
-resources:
+resources:  # sized for a small static nginx site
   requests:
-    memory: "256Mi"  # Minimum memory request
-    cpu: "500m"  # Minimum CPU request
+    memory: "64Mi"
+    cpu: "100m"
   limits:
-    memory: "512Mi"  # Maximum memory limit
-    cpu: "1"  # Maximum CPU limit
+    memory: "128Mi"
+    cpu: "250m"
+
 
 # Liveness and readiness probes for to-do-app
 livenessProbe:
