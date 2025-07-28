@@ -58,14 +58,14 @@ resources:
 # Liveness and readiness probes for to-do-app
 livenessProbe:
   httpGet:
-    path: /health  # Adjust path as needed
+    path: /  # static site: probe the index page
     port: http
   initialDelaySeconds: 30
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
-    path: /ready  # Adjust path as needed
+    path: /  # static site: probe the index page
     port: http
   initialDelaySeconds: 30
   periodSeconds: 10
