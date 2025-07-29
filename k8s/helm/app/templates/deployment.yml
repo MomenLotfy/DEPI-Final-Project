@@ -1,22 +1,25 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}-deployment
-  namespace: {{ .Release.Namespace }}
+  name: {{ include "helm.fullname" . }}
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.replicaCount }}  # Check this line
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
-      app: {{ .Release.Name }}
+      {{- include "helm.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}
+        {{- include "helm.selectorLabels" . | nindent 8 }}
     spec:
+      serviceAccountName: {{ include "helm.serviceAccountName" . }}
       containers:
-      - name: {{ .Release.Name }}-container
-        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"  # Ensure this is correct
-        ports:
-          # Named port referenced by the probes
-          - name: http
-            containerPort: {{ .Values.service.port }}  # Ensure this is correct
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
