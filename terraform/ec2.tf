@@ -8,6 +8,17 @@ resource "aws_instance" "ubuntu-instance" {
   # Enable public IP assignment
   associate_public_ip_address = true
 
+  # Require IMDSv2 tokens for instance metadata
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
+  root_block_device {
+    encrypted   = true
+    volume_type = "gp3"
+  }
+
   # Add shell script to install Docker and Git
   user_data = <<-EOF
     #!/bin/bash
