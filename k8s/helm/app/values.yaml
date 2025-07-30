@@ -5,8 +5,9 @@ replicaCount: 2
 # Container image details for the to-do-app
 image:
   repository: momenpanda/to-do-app  # Your image repository
-  imagePullPolicy: Always  
-  tag: "latest"  # Default tag, can be overridden during deployment
+  imagePullPolicy: IfNotPresent
+  tag: "latest"  # used only when digest is empty
+  digest: "sha256:af16879c26d759f917fa34fa021ffeee16ef73de9dd3ea16da6a5104d464d0be"
 
 # Image pull secrets (if you use a private registry)
 imagePullSecrets: []
