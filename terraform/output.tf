@@ -18,6 +18,6 @@ resource "local_file" "inventory" {
   filename = "${path.module}/../inventory.ini"
   content  = <<-EOT
     [app_servers]
-    ec2-instance ansible_host=${aws_instance.ubuntu-instance.public_ip} ansible_user=ubuntu ansible_ssh_private_key_file=${abspath("${path.module}/../mykey.pem")} ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+    ec2-instance ansible_host=${aws_instance.ubuntu-instance.public_ip} ansible_user=ubuntu ansible_ssh_private_key_file=${abspath("${path.module}/../mykey.pem")} ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'
   EOT
 }
