@@ -1,36 +1,4 @@
 ---
-- name: "Build Docker images with Ansible"
-  hosts: app_servers
-  become: true
-  vars:
-    docker_username: "{{ lookup('env', 'DOCKER_USERNAME') }}"
-    docker_password: "{{ lookup('env', 'DOCKER_PASSWORD') }}"
-    # build_number is passed by Jenkins with -e
-    repo_path: "/home/ubuntu/To-Do-List"  # Adjust this path as needed
-
-  tasks:
-    - name: Clone repo
-      # Idempotent clone: also updates an existing checkout
-      git:
-        repo: https://github.com/sharara99/To-Do-List.git
-        dest: "{{ repo_path }}"
-        force: true
-
-    - name: Log in to Docker
-      docker_login:
-        username: "{{ docker_username }}"
-        password: "{{ docker_password }}"
-
-    - name: Build and push Docker images
-      shell: |
-        # Stop at the first failed command
-        set -e
-        docker build -t momenpanda/to-do-app:{{ build_number }} . 
-        docker push momenpanda/to-do-app:{{ build_number }}
-        docker tag momenpanda/to-do-app:{{ build_number }} momenpanda/to-do-app:latest
-        docker push momenpanda/to-do-app:latest
-        # Replace the old container on redeploy
-        docker rm -f to-do-app-container || true
-        docker run -d --name to-do-app-container -p 80:80 momenpanda/to-do-app:{{ build_number }}
-      args:
-        chdir: "{{ repo_path }}"
+# Entry point: build and publish the image, then deploy it.
+- import_playbook: ansible/build.yml
+- import_playbook: ansible/deploy.yml

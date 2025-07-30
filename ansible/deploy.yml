@@ -1,0 +1,16 @@
+---
+- name: Deploy the application container
+  hosts: app_servers
+  become: true
+  vars:
+    image_name: momenpanda/to-do-app
+
+  tasks:
+    - name: Run the requested image version
+      community.docker.docker_container:
+        name: to-do-app-container
+        image: "{{ image_name }}:{{ build_number }}"
+        ports:
+          - "80:80"
+        restart_policy: unless-stopped
+        state: started

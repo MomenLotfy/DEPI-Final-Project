@@ -1,0 +1,47 @@
+---
+- name: Build and publish the application image
+  hosts: app_servers
+  become: true
+  vars:
+    image_name: momenpanda/to-do-app
+    repo_path: /home/ubuntu/To-Do-List
+    docker_username: "{{ lookup('env', 'DOCKER_USERNAME') }}"
+    docker_password: "{{ lookup('env', 'DOCKER_PASSWORD') }}"
+
+  tasks:
+    - name: Check required inputs
+      assert:
+        that:
+          - build_number is defined
+          - docker_username | length > 0
+          - docker_password | length > 0
+        fail_msg: "Set -e build_number=..., DOCKER_USERNAME and DOCKER_PASSWORD"
+
+    - name: Install the Docker SDK for Python
+      apt:
+        name: python3-docker
+        state: present
+        update_cache: true
+
+    # Application source: https://github.com/sharara99/To-Do-List
+    - name: Clone application source
+      git:
+        repo: https://github.com/sharara99/To-Do-List.git
+        dest: "{{ repo_path }}"
+        force: true
+
+    - name: Log in to Docker Hub
+      community.docker.docker_login:
+        username: "{{ docker_username }}"
+        password: "{{ docker_password }}"
+      no_log: true
+
+    - name: Build and push the versioned image
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        tag: "{{ build_number }}"
+        source: build
+        build:
+          path: "{{ repo_path }}"
+        force_source: true
+        push: true
