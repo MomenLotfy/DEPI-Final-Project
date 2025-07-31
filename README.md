@@ -13,10 +13,8 @@ This repository contains the infrastructure and deployment setup for the **To-Do
   - [Kubernetes and Helm](#kubernetes-and-helm)
   - [ArgoCD](#argocd)
 - [CI/CD Pipeline](#cicd-pipeline)
+- [Running locally](#running-locally)
 - [Getting Started](#getting-started)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
 
 ## Overview
 
@@ -37,13 +35,15 @@ Terraform files:
 - `ec2.tf`: Defines EC2 instance resources.
 - `vpc.tf`: Manages the Virtual Private Cloud (VPC) and related networking resources.
 - `sg.tf`: Sets up security groups.
-- `terraform.tfvars`: Contains variable values (not included in the repo).
+- `terraform.tfvars`: Non-secret variable values.
 - `variable.tf`: Defines variables for the Terraform configuration.
 
 ### Ansible
 Once the EC2 instance is provisioned, Ansible is used to configure the instance, install necessary dependencies, and deploy the application.
 
-- `ansible-playbook.yml`: An Ansible playbook to automate application deployment and environment setup (e.g., Docker installation, app configuration).
+- `ansible-playbook.yml`: entry point that imports the two playbooks below.
+- `ansible/build.yml`: builds and pushes the image.
+- `ansible/deploy.yml`: runs the container.
 
 ### Kubernetes and Helm
 The application is deployed onto a Kubernetes cluster using Helm charts. The setup consists of:
@@ -60,14 +60,21 @@ ArgoCD is used for continuous delivery, managing application deployments on Kube
 ## CI/CD Pipeline
 
 ### Jenkins
-The Jenkins pipeline is designed to automate the entire process from infrastructure provisioning to application deployment. It performs the following steps:
-1. Provision infrastructure using Terraform.
-2. Run Ansible playbooks to configure instances.
-3. Build and push Docker images (if needed).
-4. Deploy the application to Kubernetes using Helm and ArgoCD.
+The `Jenkinsfile` is a validation-only pipeline. It does not create infrastructure or deploy anything.
+1. Checkout.
+2. Terraform init (no backend) and validate.
+3. Helm lint and template.
+4. Ansible syntax check.
 
-The Jenkinsfile is located at the root of the project:
-- `Jenkinsfile`: Defines the pipeline stages for infrastructure provisioning and application deployment.
+The Jenkins agent needs Terraform, Helm, Ansible and the `community.docker` collection.
+
+## Running locally
+
+```bash
+ansible-galaxy collection install -r ansible/requirements.yml
+terraform -chdir=terraform plan -var "allowed_ssh_cidr=YOUR.IP.ADDRESS/32"
+ansible-playbook -i inventory.ini ansible-playbook.yml -e build_number=1
+```
 
 ## Getting Started
 
