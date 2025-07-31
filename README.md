@@ -87,4 +87,4 @@ ansible-playbook -i inventory.ini ansible-playbook.yml -e build_number=1
 
 ## Credits
 
-DEPI graduation project. This repository is based on a copy of the repository of my teammate [sharara99](https://github.com/sharara99), with further changes by Momen Lotfy. Application code: https://github.com/sharara99/To-Do-List
+DEPI graduation project by Moamen Lotfy. Application code: https://github.com/MomenLotfy/To-Do-List
