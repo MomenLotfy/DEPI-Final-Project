@@ -28,6 +28,11 @@ variable "instance_type" {
 variable "ami" {
   description = "AMI ID for the bastion host"
   type        = string
+
+  validation {
+    condition     = can(regex("^ami-[0-9a-f]{8,17} , var.ami))
+    error_message = "ami must be a valid AMI ID, such as ami-04a81a99f5ec58529."
+  }
 }
 
 variable "allowed_ssh_cidr" {
