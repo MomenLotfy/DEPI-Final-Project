@@ -45,7 +45,7 @@ ingress:
     - host: chart-example.local
       paths:
         - path: /
-          pathType: ImplementationSpecific
+          pathType: Prefix
   tls: []
 
 # Resource requests and limits for to-do-app (adjust as needed)
