@@ -88,3 +88,27 @@ ansible-playbook -i inventory.ini ansible-playbook.yml -e build_number=1
 ## Credits
 
 DEPI graduation project by Moamen Lotfy. Application code: https://github.com/MomenLotfy/To-Do-List
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Jenkins Pipeline] -->|validate| B[Terraform]
+    A -->|validate| C[Helm]
+    A -->|validate| D[Ansible]
+    B -->|provision| E[AWS VPC + EC2]
+    D -->|build + push| F[Docker Hub]
+    D -->|deploy| G[EC2 Docker Container]
+    C -->|sync| H[Argo CD]
+    H -->|deploy| I[Kubernetes]
+    I -->|pull| F
+```
+
+## CI/CD Flow
+
+```mermaid
+flowchart LR
+    S[Checkout] --> T[Terraform Validate]
+    T --> H[Helm Lint + Template]
+    H --> A[Ansible Syntax Check]
+```
