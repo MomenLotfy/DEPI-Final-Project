@@ -15,6 +15,10 @@ This repository contains the infrastructure and deployment setup for the **To-Do
 - [CI/CD Pipeline](#cicd-pipeline)
 - [Running locally](#running-locally)
 - [Getting Started](#getting-started)
+- [Architecture](#architecture)
+- [CI/CD Flow](#cicd-flow)
+- [Security](#security)
+- [Monitoring](#monitoring)
 
 ## Overview
 
