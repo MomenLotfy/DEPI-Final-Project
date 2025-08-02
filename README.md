@@ -116,3 +116,26 @@ flowchart LR
     T --> H[Helm Lint + Template]
     H --> A[Ansible Syntax Check]
 ```
+
+
+## Security
+
+### Docker credentials
+
+Docker Hub credentials are read from environment variables (`DOCKER_USERNAME`, `DOCKER_PASSWORD`) by Ansible.
+
+To avoid storing them in plaintext in `~/.docker/config.json`, configure a credential helper:
+
+```bash
+# Option 1: use the OS keychain (recommended on desktop)
+docker-credential-pass init
+
+# Option 2: use a local file-based helper
+sudo apt-get install -y docker-credential-helpers
+mkdir -p ~/.docker
+cat > ~/.docker/config.json <<'DOCKERCONFIG'
+{
+  "credsStore": "pass"
+}
+DOCKERCONFIG
+```
