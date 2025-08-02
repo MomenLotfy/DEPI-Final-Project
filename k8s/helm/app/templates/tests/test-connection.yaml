@@ -11,10 +11,10 @@ spec:
   containers:
     - name: wget
       image: busybox:1.36
-      command: ['wget']
+      command: ["wget"]
       args:
-        - '--spider'
-        - '--timeout=5'
-        - '--tries=3'
-        - 'http://{{ include "helm.fullname" . }}:{{ .Values.service.port }}/'
+        - "--spider"
+        - "--timeout=5"
+        - "--tries=3"
+        - "http://{{ include "helm.fullname" . }}:{{ .Values.service.port }}/"
   restartPolicy: Never
