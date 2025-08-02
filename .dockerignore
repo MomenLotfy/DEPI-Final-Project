@@ -1,0 +1,15 @@
+# Docker build context exclusions
+.git
+.gitignore
+*.md
+.env
+*.pem
+*.key
+inventory.ini
+k8s/
+terraform/
+ansible/
+ansible.cfg
+ansible-playbook.yml
+Jenkinsfile
+README.md
