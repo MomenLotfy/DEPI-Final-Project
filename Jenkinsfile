@@ -68,6 +68,27 @@ pipeline {
         }
     }
 
+
+        stage('Security Scanning (optional)') {
+            steps {
+                sh '''
+                    set -euo pipefail
+
+                    if command -v tfsec >/dev/null 2>&1; then
+                        tfsec terraform --no-color --soft-fail
+                    else
+                        echo "tfsec not installed - skipping"
+                    fi
+
+                    if command -v hadolint >/dev/null 2>&1 && [ -f Dockerfile ]; then
+                        hadolint Dockerfile || true
+                    else
+                        echo "hadolint or Dockerfile not available - skipping"
+                    fi
+                '''
+            }
+        }
+
     post {
         success {
             echo 'All configuration validation stages passed. No infrastructure or deployment was executed.'
