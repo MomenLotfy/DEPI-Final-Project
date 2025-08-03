@@ -139,3 +139,17 @@ cat > ~/.docker/config.json <<'DOCKERCONFIG'
 }
 DOCKERCONFIG
 ```
+
+## Monitoring
+
+The project currently exposes no metrics or logs by default.
+The following additions are planned for a future iteration:
+
+- **Prometheus** for metrics scraping (node_exporter on EC2, kube-state-metrics in Kubernetes)
+- **Grafana** dashboards for resource usage and application health
+- **CloudWatch Logs** for EC2 (IAM policy is already attached)
+- **Alerting** for high CPU, disk usage, and unhealthy pods
+
+These components are intentionally omitted from the current configuration to keep the
+repository focused on the core DevOps workflow. They will be added as a separate
+stack once the base deployment is verified.
