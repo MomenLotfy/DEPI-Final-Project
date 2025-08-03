@@ -30,11 +30,18 @@
         dest: "{{ repo_path }}"
         force: true
 
+    - name: Ensure Docker credential helper is installed
+      apt:
+        name: docker-credential-helpers
+        state: present
+        update_cache: true
+
     - name: Log in to Docker Hub
       community.docker.docker_login:
         username: "{{ docker_username }}"
         password: "{{ docker_password }}"
       no_log: true
+      when: docker_username | default('') | length > 0
 
     - name: Build and push the versioned image
       community.docker.docker_image:
