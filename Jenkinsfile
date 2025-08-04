@@ -13,6 +13,16 @@ pipeline {
             }
         }
 
+
+        stage('Terraform Format Check') {
+            steps {
+                sh '''
+                    set -euo pipefail
+                    terraform fmt -check -recursive -diff terraform/
+                '''
+            }
+        }
+
         stage('Terraform Validation') {
             steps {
                 sh '''#!/bin/bash
