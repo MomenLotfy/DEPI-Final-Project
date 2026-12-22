@@ -1,5 +1,5 @@
 resource "aws_security_group" "UbuntuSG" {
-  vpc_id = aws_vpc.main_vpc.id
+  vpc_id = module.network.vpc_id
 
   ingress {
     from_port   = 22
